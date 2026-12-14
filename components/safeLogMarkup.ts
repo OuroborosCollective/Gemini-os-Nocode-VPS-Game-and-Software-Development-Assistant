@@ -67,7 +67,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
   const stack: Array<{ tag: SafeLogTag | null; children: SafeLogNode[] }> = [
     { tag: null, children: root },
   ];
-  const tokens = input.match(/<!--[\\s\\S]*?-->|<[^>]*>|[^<]+|</g) ?? [];
+  const tokens = input.match(/<!--[\s\S]*?-->|<[^>]*>|[^<]+|</g) ?? [];
 
   for (const token of tokens) {
     const current = stack[stack.length - 1];
@@ -81,7 +81,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
       continue;
     }
 
-    const match = token.match(/^<\\s*(\\/?)\\s*([a-z][a-z0-9-]*)\\b[^>]*>$/i);
+    const match = token.match(/^<\s*(\/?)\s*([a-z][a-z0-9-]*)\b[^>]*>$/i);
     if (!match) {
       // Malformed angle-bracket text is still inert React text.
       current.children.push(decodeTextEntities(token));
@@ -111,7 +111,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
     };
     current.children.push(node);
 
-    const isVoid = tagName === "br" || /\\/\\s*>$/.test(token);
+    const isVoid = tagName === "br" || /\/\s*>$/.test(token);
     if (!isVoid) {
       stack.push(node);
     }
