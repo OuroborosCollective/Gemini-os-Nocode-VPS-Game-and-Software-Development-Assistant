@@ -767,8 +767,9 @@ export const N9wPanel: React.FC = () => {
                   log.type === "warning" ? "bg-orange-50 border-orange-200 text-orange-800 rounded-tl-none" :
                   "bg-stone-100 border-stone-200 text-stone-700 rounded-tl-none"
                 }`}
+              >
                 <SafeLogContent value={log.text} />
-              />
+              </div>
             ))}
             <div ref={chatEndRef} />
           </div>
