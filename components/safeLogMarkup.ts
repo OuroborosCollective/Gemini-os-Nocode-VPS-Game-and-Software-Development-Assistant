@@ -68,23 +68,32 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
     { tag: null, children: root },
   ];
   const tokens = input.match(/<!--[\s\S]*?-->|<[^>]*>|[^<]+|</g) ?? [];
+  const appendText = (rawText: string): void => {
+    const children = stack[stack.length - 1].children;
+    const decoded = decodeTextEntities(rawText);
+    const previous = children[children.length - 1];
+
+    if (typeof previous === "string") {
+      children[children.length - 1] = previous + decoded;
+    } else {
+      children.push(decoded);
+    }
+  };
 
   for (const token of tokens) {
-    const current = stack[stack.length - 1];
-
     if (token.startsWith("<!--")) {
       continue;
     }
 
     if (!token.startsWith("<")) {
-      current.children.push(decodeTextEntities(token));
+      appendText(token);
       continue;
     }
 
     const match = token.match(/^<\s*(\/?)\s*([a-z][a-z0-9-]*)\b[^>]*>$/i);
     if (!match) {
       // Malformed angle-bracket text is still inert React text.
-      current.children.push(decodeTextEntities(token));
+      appendText(token);
       continue;
     }
 
