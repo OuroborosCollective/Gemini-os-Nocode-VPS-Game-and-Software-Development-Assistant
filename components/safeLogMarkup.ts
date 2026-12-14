@@ -118,7 +118,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
       tag: tagName,
       children: [],
     };
-    current.children.push(node);
+    stack[stack.length - 1].children.push(node);
 
     const isVoid = tagName === "br" || /\/\s*>$/.test(token);
     if (!isVoid) {
