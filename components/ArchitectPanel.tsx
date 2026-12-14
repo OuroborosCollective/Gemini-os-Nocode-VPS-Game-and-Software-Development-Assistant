@@ -4,6 +4,7 @@
  */
 /* tslint:disable */
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { SafeLogContent } from "./SafeLogContent";
 
 interface FileItem {
   path: string;
@@ -108,29 +109,8 @@ export const ArchitectPanel: React.FC = () => {
     scrollToBottom();
   }, [logs, scrollToBottom]);
 
-  const sanitizeHtml = (html: string) => {
-    // Basic sanitization to prevent XSS while allowing formatting
-    return html
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/&lt;b&gt;/g, "<b>")
-      .replace(/&lt;\/b&gt;/g, "</b>")
-      .replace(/&lt;i&gt;/g, "<i>")
-      .replace(/&lt;\/i&gt;/g, "</i>")
-      .replace(/&lt;ul&gt;/g, "<ul>")
-      .replace(/&lt;\/ul&gt;/g, "</ul>")
-      .replace(/&lt;li&gt;/g, "<li>")
-      .replace(/&lt;\/li&gt;/g, "</li>")
-      .replace(/&lt;code&gt;/g, "<code>")
-      .replace(/&lt;\/code&gt;/g, "</code>")
-      .replace(/&lt;br&gt;/g, "<br>")
-      .replace(/&lt;div([^&]*)&gt;/g, "<div$1>")
-      .replace(/&lt;\/div&gt;/g, "</div>");
-  };
-
   const logToSystem = (text: string, type: LogEntry["type"] = "info", role: LogEntry["role"] = "system") => {
-    setLogs(prev => [...prev, { text: sanitizeHtml(text), type, role }]);
+    setLogs(prev => [...prev, { text, type, role }]);
     if (type === "error" && window.innerWidth < 1024) {
       setActiveTab("chat");
     }
@@ -550,7 +530,7 @@ export const ArchitectPanel: React.FC = () => {
         context = `[Kontext - Aktuell geöffnete Datei: ${currentFile}]\nCode Ausschnitt:\n${currentFileContent.substring(0, 1000)}\n\n`;
       }
       const response = await callGeminiAPI(context + "User Frage: " + userText, sysPrompt);
-      setLogs(prev => [...prev, { text: sanitizeHtml(`<b>✨ Architect:</b><br><div class="mt-1">${response}</div>`), type: "info", role: "bot" }]);
+      setLogs(prev => [...prev, { text: `<b>✨ Architect:</b><br><div>${response}</div>`, type: "info", role: "bot" }]);
     } catch (e: any) {
       logToSystem("Chat API Fehler: " + e.message, "error");
     }
@@ -629,7 +609,7 @@ export const ArchitectPanel: React.FC = () => {
           <div className="p-3 bg-stone-100 border-b border-stone-200 text-[10px] font-bold uppercase text-stone-500 flex justify-between shrink-0">
             <span>📁 Projekt: {repoName}</span>
             <div className="flex gap-2">
-              <button onClick={() => handleAIAction("Auto-README", "Du bist ein technischer Projektmanager. Generiere basierend auf der Liste der Dateipfade eine professionelle, ausführliche 'README.md' für dieses Projekt auf Deutsch. Sie sollte Projekt-Titel, Beschreibung, angenommene Features, Installationshinweise und Struktur enthalten. Antworte NUR mit dem Inhalt der README.md Datei, ohne Markdown Code-Fences drumherum.", { outputFilename: "README.md", useTreeContext: true })} className="hover:text-purple-600 transition-colors">✨ Auto-README</button>
+              <button onClick={() => handleAIAction("Auto-README", "Du bist ein technischer Projektmanager. Generiere basierend auf der Liste der Dateipfade eine professionelle, ausführliche 'README.md' für dieses Projekt auf Deutsch. Sie sollte Projekt-Titel, Beschreibung, angenommene Features, Installationshinweise und Struktur enthalten. Antworte NUR mit dem Inhalt der README.md Datei, ohne Markdown Code-Fences drumherum.", { outputFilename: "README.md", useTreeContext: true, skipStrip: true })} className="hover:text-purple-600 transition-colors">✨ Auto-README</button>
               <button onClick={fetchRepoTree} className="hover:text-stone-800">🔄 Refresh</button>
             </div>
           </div>
@@ -791,7 +771,7 @@ export const ArchitectPanel: React.FC = () => {
                   log.type === "warning" ? "bg-orange-50 border-orange-200 text-orange-800 rounded-tl-none" :
                   "bg-stone-100 border-stone-200 text-stone-700 rounded-tl-none"
                 }`}
-                dangerouslySetInnerHTML={{ __html: log.text }}
+                <SafeLogContent value={log.text} />
               />
             ))}
             <div ref={chatEndRef} />
