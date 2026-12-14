@@ -81,7 +81,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
   const stack: Array<{ tag: SafeLogTag | null; children: SafeLogNode[] }> = [
     { tag: null, children: root },
   ];
-  const tokens = input.match(/<!--[\\s\\S]*?-->|<[^>]*>|[^<]+|</g) ?? [];
+  const tokens = input.match(/<!--[\s\S]*?-->|<[^>]*>|[^<]+|</g) ?? [];
   const appendText = (rawText: string): void => {
     const children = stack[stack.length - 1].children;
     const decoded = decodeTextEntities(rawText);
@@ -103,7 +103,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
     // Consume everything inside active or embedded elements as inertly discarded content.
     if (suppressedTags.length > 0) {
       if (token.startsWith("<")) {
-        const suppressedMatch = token.match(/^<\\s*(\\/?)\\s*([a-z][a-z0-9-]*)\\b[^>]*>$/i);
+        const suppressedMatch = token.match(/^<\s*(\/?)\s*([a-z][a-z0-9-]*)\b[^>]*>$/i);
         if (suppressedMatch) {
           const suppressedName = suppressedMatch[2].toLowerCase();
           if (suppressedMatch[1]) {
@@ -113,7 +113,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
                 break;
               }
             }
-          } else if (SUPPRESSED_TAGS.has(suppressedName) && !/\\/\\s*>$/.test(token)) {
+          } else if (SUPPRESSED_TAGS.has(suppressedName) && !/\/\s*>$/.test(token)) {
             suppressedTags.push(suppressedName);
           }
         }
@@ -126,7 +126,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
       continue;
     }
 
-    const match = token.match(/^<\\s*(\\/?)\\s*([a-z][a-z0-9-]*)\\b[^>]*>$/i);
+    const match = token.match(/^<\s*(\/?)\s*([a-z][a-z0-9-]*)\b[^>]*>$/i);
     if (!match) {
       // Malformed angle-bracket text is still inert React text.
       appendText(token);
@@ -135,7 +135,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
 
     const tagName = match[2].toLowerCase();
     if (!ALLOWED_TAGS.has(tagName as SafeLogTag)) {
-      if (SUPPRESSED_TAGS.has(tagName) && !match[1] && !/\\/\\s*>$/.test(token)) {
+      if (SUPPRESSED_TAGS.has(tagName) && !match[1] && !/\/\s*>$/.test(token)) {
         suppressedTags.push(tagName);
       }
       // Never retain unknown tags or any attributes.
@@ -159,7 +159,7 @@ export function parseSafeLogMarkup(input: string): SafeLogNode[] {
     };
     stack[stack.length - 1].children.push(node);
 
-    const isVoid = tagName === "br" || /\\/\\s*>$/.test(token);
+    const isVoid = tagName === "br" || /\/\s*>$/.test(token);
     if (!isVoid) {
       stack.push(node);
     }
