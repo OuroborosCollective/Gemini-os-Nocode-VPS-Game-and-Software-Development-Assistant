@@ -20,14 +20,15 @@ test("drops every attribute, including event handlers and style attributes", () 
   );
 });
 
-test("does not create nodes for scripts, SVG, images, links or embedded content", () => {
+test("discards active and embedded element contents while retaining safe text", () => {
   const parsed = parseSafeLogMarkup(
-    '<script>alert(1)</script><svg onload="alert(2)"><circle /></svg><img src=x onerror=alert(3)><a href="javascript:alert(4)">link</a>',
+    '<script>alert(1)</script><svg onload="alert(2)"><circle /></svg><img src=x onerror=alert(3)><iframe>frame payload</iframe><style>body{display:none}</style><a href="javascript:alert(4)">link</a>',
   );
 
-  assert.deepEqual(parsed, ["alert(1)", "link"]);
+  assert.deepEqual(parsed, ["link"]);
   assert.equal(JSON.stringify(parsed).includes("onerror"), false);
   assert.equal(JSON.stringify(parsed).includes("javascript:"), false);
+  assert.equal(JSON.stringify(parsed).includes("alert("), false);
 });
 
 test("handles malformed and mismatched tags without exposing attributes", () => {
